@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRAINER UP | Ciclo de actualización y alineación de criterios</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+:root{
+  --navy:#071B2D;--navy-2:#0D2940;--navy-3:#143650;
+  --orange:#F47721;--orange-soft:rgba(244,119,33,.13);
+  --teal:#35C4C2;--teal-soft:rgba(53,196,194,.12);
+  --white:#F7FAFC;--muted:#B7C6D2;--muted-2:#8FA4B4;
+  --line:rgba(183,198,210,.16);--green:#65C99A;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;font-family:'Poppins',sans-serif;background:var(--navy);color:var(--white);line-height:1.65}
+header{position:relative;isolation:isolate;overflow:hidden;padding:0;background:#071B2D;border-bottom:1px solid var(--line);line-height:0}
+.header-banner{display:block;width:100%;height:auto;max-height:620px;object-fit:cover;object-position:center}
+
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;color:var(--teal)}
+header h1{font-size:clamp(42px,7vw,76px);line-height:1;margin:20px 0 12px;font-weight:800;letter-spacing:1px}
+header h2{font-size:clamp(18px,3vw,27px);font-weight:500;color:#D7E3EB;margin:0 0 18px}
+header p{max-width:720px;font-size:14px;color:var(--muted);margin:0}
+.header-tag{display:inline-block;margin-top:25px;padding:8px 14px;border:1px solid rgba(53,196,194,.4);border-radius:30px;color:#B8F0EC;background:rgba(53,196,194,.07);font-size:10px;font-weight:600;letter-spacing:.4px}
+nav{position:sticky;top:0;z-index:10;background:rgba(7,27,45,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:11px 4%;display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--muted);font-size:11px;font-weight:600;padding:8px 12px;border-radius:20px;transition:.2s}
+nav a:hover{background:var(--teal-soft);color:var(--teal)}
+.container{max-width:1180px;margin:auto;padding:52px 28px 76px}
+section{margin-bottom:68px;scroll-margin-top:95px}
+.section-title{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.section-number{width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:var(--orange-soft);color:#FF9A54;display:grid;place-items:center;font-weight:800}
+.section-title h2{font-size:clamp(20px,3vw,25px);margin:0;letter-spacing:-.4px}
+.section-intro{color:var(--muted);font-size:13px;margin:0 0 25px 56px;max-width:850px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.grid.two{grid-template-columns:repeat(2,1fr)}.grid.three{grid-template-columns:repeat(3,1fr)}.grid.four{grid-template-columns:repeat(4,1fr)}
+.card{background:linear-gradient(145deg,rgba(18,52,76,.96),rgba(13,41,64,.96));border:1px solid var(--line);border-radius:17px;padding:23px;box-shadow:0 12px 28px rgba(0,0,0,.12)}
+.card h3{font-size:14px;margin:0 0 9px;color:#F4F8FB}.card p,.card li{color:var(--muted);font-size:12px}.card p{margin:0}.card ul{padding-left:18px;margin:8px 0 0}.card li{margin-bottom:6px}.card-icon{font-size:22px;margin-bottom:12px}
+.highlight{border-top:3px solid var(--orange)}.purple{border-top:3px solid #8E7BD0}.green{border-top:3px solid var(--teal)}
+.callout{background:var(--teal-soft);border:1px solid rgba(53,196,194,.22);border-left:4px solid var(--teal);border-radius:12px;padding:17px 20px;font-size:12px;margin-top:18px;color:#D2E9EB}.callout strong{color:var(--teal)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:26px 0}.stat{background:linear-gradient(145deg,#12344C,#0D2940);border:1px solid var(--line);border-radius:15px;padding:19px;text-align:center}.stat strong{display:block;color:var(--orange);font-size:30px;font-weight:800;line-height:1.3}.stat span{font-size:11px;color:var(--muted)}
+.pill{display:inline-block;padding:5px 10px;border-radius:20px;font-size:10px;font-weight:700;margin:3px 3px 3px 0}.pill.orange{background:var(--orange-soft);color:#FFA15F}.pill.violet{background:rgba(142,123,208,.15);color:#C0B4F1}.pill.green{background:var(--teal-soft);color:#75DCD7}
+.timeline{position:relative;margin:27px 0;padding-left:31px;border-left:2px solid rgba(53,196,194,.28)}
+.timeline-item{position:relative;margin-bottom:15px;perspective:1100px;cursor:pointer;outline:none}
+.timeline-item:last-child{margin-bottom:0}
+.timeline-item:before{content:"";position:absolute;left:-40px;top:23px;width:13px;height:13px;background:var(--orange);border:4px solid var(--navy);border-radius:50%;box-shadow:0 0 0 1px rgba(244,119,33,.4)}
+.timeline-flipper{display:grid;grid-template-columns:1fr;position:relative;transform-style:preserve-3d;transition:transform .72s cubic-bezier(.2,.75,.25,1)}
+.timeline-item.is-flipped .timeline-flipper{transform:rotateY(180deg)}
+.timeline-face{position:relative;grid-area:1/1;min-height:112px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(145deg,rgba(18,52,76,.96),rgba(13,41,64,.96));border:1px solid var(--line);border-radius:15px;padding:19px 22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 12px 28px rgba(0,0,0,.12)}
+.timeline-front{align-items:flex-start}
+.timeline-back{transform:rotateY(180deg)}
+.timeline-item strong{font-size:14px;color:#8CE0DB}
+.timeline-item p{margin:6px 0 0;font-size:12px;color:var(--muted)}
+.timeline-hint{display:inline-flex;align-items:center;gap:7px;margin-top:10px;color:var(--muted-2);font-size:10px;font-weight:600;letter-spacing:.2px}
+.timeline-hint:after{content:"↻";font-size:14px;color:var(--teal)}
+.timeline-item:focus-visible .timeline-face{outline:2px solid var(--teal);outline-offset:4px}
+
+/* Tarjetas interactivas de los tres ejes de evaluación */
+.axis-card{position:relative;min-height:174px;overflow:hidden;cursor:pointer;transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease}
+.axis-card:hover,.axis-card:focus-visible,.axis-card.is-expanded{transform:translateY(-5px);border-color:rgba(53,196,194,.58);box-shadow:0 16px 34px rgba(0,0,0,.22),0 0 0 1px rgba(53,196,194,.12)}
+.axis-card:after{content:"";position:absolute;left:23px;right:23px;bottom:0;height:3px;background:var(--teal);transform:scaleX(0);transform-origin:left;transition:transform .4s ease}
+.axis-card:hover:after,.axis-card:focus-visible:after,.axis-card.is-expanded:after{transform:scaleX(1)}
+.axis-card .axis-detail{max-height:0;opacity:0;overflow:hidden;transform:translateY(9px);transition:max-height .45s ease,opacity .3s ease,transform .4s ease;margin-top:0}
+.axis-card.is-expanded .axis-detail{max-height:120px;opacity:1;transform:translateY(0);margin-top:10px}
+.axis-card .axis-hint{display:inline-flex;align-items:center;gap:6px;margin-top:14px;color:var(--muted-2);font-size:10px;font-weight:600;transition:color .25s ease}
+.axis-card .axis-hint:after{content:"+";font-size:16px;color:var(--teal)}
+.axis-card.is-expanded .axis-hint:after{content:"−"}
+.axis-card:hover .axis-hint,.axis-card:focus-visible .axis-hint,.axis-card.is-expanded .axis-hint{color:var(--teal)}
+@media(hover:hover) and (pointer:fine){.axis-card:hover .axis-detail{max-height:120px;opacity:1;transform:translateY(0);margin-top:10px}}
+@media(prefers-reduced-motion:reduce){.axis-card,.axis-card:after,.axis-card .axis-detail{transition:none}}
+@media(prefers-reduced-motion:reduce){.timeline-flipper{transition:none}}
+.threshold{background:linear-gradient(115deg,#12344C,#0D2940);border:1px solid var(--line);border-radius:18px;padding:25px;display:flex;justify-content:space-between;align-items:center;gap:25px;margin:20px 0}.threshold strong{font-size:38px;color:#FFAA68}.threshold p{font-size:12px;color:var(--muted);margin:3px 0}.threshold-label{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:1px}
+.table-wrap{overflow-x:auto;border-radius:13px;border:1px solid var(--line);background:var(--navy-2)}table{border-collapse:collapse;width:100%;min-width:600px}th,td{text-align:left;padding:13px 15px;border-bottom:1px solid var(--line);font-size:11px;vertical-align:top}th{background:#153A54;color:var(--teal);font-weight:700}td{color:var(--muted)}td strong{color:var(--white)}
+.accordion{background:var(--navy-2);border:1px solid var(--line);border-radius:13px;margin-bottom:10px;overflow:hidden}.accordion summary{padding:16px 19px;cursor:pointer;font-size:13px;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}.accordion summary:after{content:"+";color:var(--orange);font-size:20px}.accordion[open] summary:after{content:"−"}.accordion-content{padding:0 19px 17px;font-size:12px;color:var(--muted)}.accordion-content ul{padding-left:19px}
+.checklist{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.check{background:var(--navy-2);padding:13px 15px;border-radius:10px;border:1px solid var(--line);font-size:11px;color:var(--muted)}.check b{color:var(--white)}
+footer{background:#051522;color:var(--white);text-align:center;padding:31px 20px;border-top:1px solid var(--line)}footer strong{color:#FFAA68}footer p{font-size:11px;color:var(--muted-2);margin:5px 0}
+@media(max-width:850px){.grid,.grid.two,.grid.three,.grid.four{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}nav{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap}nav a{white-space:nowrap}}
+@media(max-width:560px){.header-banner{width:100%;height:auto;object-fit:contain}.container{padding:35px 17px 55px}.grid,.grid.two,.grid.three,.grid.four,.checklist{grid-template-columns:1fr}.threshold{align-items:flex-start;flex-direction:column}.section-title h2{font-size:19px}.section-intro{margin-left:0}.stats{gap:9px}.stat{padding:15px 9px}.stat strong{font-size:26px}.timeline{padding-left:24px}.timeline-item:before{left:-33px}}
+</style>
+</head>
+
+<body>
+
+<header aria-label="Presentación de TRAINER UP">
+  <img class="header-banner" src="banner-trainer-up.png" alt="TRAINER UP · Programa de actualización de trainers de Calidad CX Medifé">
+</header>
+
+<nav>
+  <a href="#proposito">Propósito</a>
+  <a href="#metodologia">Metodología</a>
+  <a href="#evaluacion">Evaluación</a>
+  <a href="#condiciones">Condiciones</a>
+  <a href="#resultados">Resultados</a>
+  <a href="#seguimiento">Seguimiento</a>
+  
+</nav>
+
+<main class="container">
+
+<section id="proposito">
+  <div class="section-title">
+    <div class="section-number">01</div>
+    <h2>¿Qué es TRAINER UP?</h2>
+  </div>
+  <p class="section-intro">Un ciclo de actualización y fortalecimiento orientado a acompañar el desarrollo de quienes tienen a cargo la formación de los equipos.</p>
+
+  <div class="grid">
+    <div class="card highlight">
+      <div class="card-icon">📚</div>
+      <h3>Actualizar conocimientos</h3>
+      <p>Reforzar y mantener actualizados los conocimientos técnicos y operativos necesarios para la formación.</p>
+    </div>
+    <div class="card purple">
+      <div class="card-icon">🎯</div>
+      <h3>Fortalecer el rol</h3>
+      <p>Potenciar las herramientas pedagógicas y las prácticas que acompañan el aprendizaje de los colaboradores.</p>
+    </div>
+    <div class="card green">
+      <div class="card-icon">🌱</div>
+      <h3>Impulsar la mejora continua</h3>
+      <p>Generar espacios de revisión, devolución y acompañamiento para fortalecer las prácticas de los trainers.</p>
+    </div>
+  </div>
+</section>
+
+<section id="metodologia">
+  <div class="section-title">
+    <div class="section-number">02</div>
+    <h2>¿Cómo funciona?</h2>
+  </div>
+  <p class="section-intro">El ciclo se desarrolla trimestralmente mediante una instancia práctica de evaluación individual.</p>
+
+  <div class="stats">
+    <div class="stat"><strong>4</strong><span>Instancias al año</span></div>
+    <div class="stat"><strong>2 hs</strong><span>Tiempo máximo de resolución</span></div>
+    <div class="stat"><strong>3</strong><span>Ejes de evaluación</span></div>
+    <div class="stat"><strong>1</strong><span>Matriz común de evaluación</span></div>
+  </div>
+
+  <div class="grid two">
+    <div class="card">
+      <div class="card-icon">📝</div>
+      <h3>Ejercicio práctico individual</h3>
+      <p>Cada trainer recibe una consigna vinculada con temáticas específicas de la operación y deberá resolverla de manera individual, utilizando sus conocimientos y criterio profesional.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧩</div>
+      <h3>Matriz de evaluación común</h3>
+      <p>Se utilizará una matriz común para todos los trainers, con criterios compartidos que contemplan aspectos técnicos, procedimentales y metodológicos.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Consideración para Retención:</strong> quienes capaciten este servicio tendrán un punto adicional enfocado en negociación, desescalamiento y retención activa.
+  </div>
+</section>
+
+<section id="evaluacion">
+  <div class="section-title">
+    <div class="section-number">03</div>
+    <h2>¿Cómo se evalúa?</h2>
+  </div>
+  <p class="section-intro">La evaluación permite identificar el nivel alcanzado y las oportunidades de mejora en el desempeño del trainer.</p>
+
+  <div class="threshold">
+    <div>
+      <div class="threshold-label">CRITERIO DE APROBACIÓN</div>
+      <strong>80%</strong>
+      <p>Es el resultado mínimo esperado para alcanzar el estándar.</p>
+    </div>
+    <div>
+      <div class="threshold-label">EVALUACIÓN INDIVIDUAL</div>
+      <p>Se analiza el desempeño de cada trainer a partir de la matriz definida.</p>
+      <p>Los resultados permiten orientar las acciones posteriores.</p>
+    </div>
+  </div>
+
+  <div class="grid three">
+    <div class="card highlight axis-card" tabindex="0" role="button" aria-expanded="false" aria-label="Eje técnico. Ver detalle">
+      <span class="pill orange">TÉCNICO</span>
+      <h3>Conocimientos</h3>
+      <p class="axis-detail">Dominio de contenidos, productos, normativas y procedimientos del servicio.</p>
+      <span class="axis-hint">Explorar eje</span>
+    </div>
+    <div class="card purple axis-card" tabindex="0" role="button" aria-expanded="false" aria-label="Eje procedimental. Ver detalle">
+      <span class="pill violet">PROCEDIMENTAL</span>
+      <h3>Aplicación</h3>
+      <p class="axis-detail">Correcta interpretación y aplicación de los circuitos y herramientas operativas.</p>
+      <span class="axis-hint">Explorar eje</span>
+    </div>
+    <div class="card green axis-card" tabindex="0" role="button" aria-expanded="false" aria-label="Eje metodológico. Ver detalle">
+      <span class="pill green">METODOLÓGICO</span>
+      <h3>Práctica formativa</h3>
+      <p class="axis-detail">Capacidad para transmitir contenidos, orientar el aprendizaje y facilitar la comprensión.</p>
+      <span class="axis-hint">Explorar eje</span>
+    </div>
+  </div>
+</section>
+
+<section id="condiciones">
+  <div class="section-title">
+    <div class="section-number">04</div>
+    <h2>Condiciones de participación</h2>
+  </div>
+  <p class="section-intro">Para garantizar una evaluación individual y consistente, todos los participantes deberán respetar las siguientes condiciones.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-icon">👥</div>
+      <h3>Participación obligatoria</h3>
+      <p>La convocatoria alcanza a toda la nómina de trainers asignada a los servicios de Medifé.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">👤</div>
+      <h3>Resolución individual</h3>
+      <p>El ejercicio deberá realizarse de manera individual, utilizando la propia experiencia, conocimientos y criterio profesional.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🚫</div>
+      <h3>Uso de IA</h3>
+      <p>No está permitido utilizar herramientas de inteligencia artificial para elaborar las respuestas.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Importante:</strong> el uso de IA o el incumplimiento de las condiciones establecidas invalida el ejercicio.
+  </div>
+</section>
+
+<section id="resultados">
+  <div class="section-title">
+    <div class="section-number">05</div>
+    <h2>¿Qué hacemos con los resultados?</h2>
+  </div>
+  <p class="section-intro">Los resultados permiten reconocer fortalezas y oportunidades de mejora, y definir acciones de acompañamiento según las necesidades identificadas.</p>
+
+  <div class="grid two">
+    <div class="card" style="border-top:3px solid var(--teal);">
+      <span class="pill green">80% O MÁS</span>
+      <h3>Estándar alcanzado</h3>
+      <p>El trainer alcanza el nivel esperado y continúa con el ciclo habitual de actualización y validación trimestral.</p>
+    </div>
+    <div class="card" style="border-top:3px solid var(--orange);">
+      <span class="pill orange">MENOS DEL 80%</span>
+      <h3>Oportunidades de mejora</h3>
+      <p>Calidad CX analiza los resultados y define un plan de acción con las instancias de refuerzo y una nueva validación que correspondan.</p>
+    </div>
+  </div>
+  <div class="grid three" style="margin-top:16px;">
+    <div class="card">
+      <div class="card-icon">🤝</div>
+      <h3>Mesas de calibración</h3>
+      <p>Espacios entre Calidad CX y el trainer para revisar y alinear criterios de feedback o interpretaciones de procedimientos.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎯</div>
+      <h3>Encuentros de refuerzo</h3>
+      <p>Instancias individuales para profundizar conocimientos técnicos o metodológicos y trabajar sobre las brechas identificadas.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧭</div>
+      <h3>Planes de acción y revalidación</h3>
+      <p>Acciones de mejora y una nueva fecha de validación cuando no se alcance el estándar o se presenten situaciones que invaliden el ejercicio.</p>
+    </div>
+  </div>
+</section>
+
+<section id="seguimiento">
+  <div class="section-title">
+    <div class="section-number">06</div>
+    <h2>Un ciclo de actualización y mejora continua</h2>
+  </div>
+  <p class="section-intro">Un proceso que combina la mirada de Calidad CX, el aporte de otros sectores y el seguimiento de los resultados para fortalecer el rol de los trainers.</p>
+
+  <div class="timeline">
+    <div class="timeline-item" role="button" tabindex="0" aria-pressed="false" aria-label="Diseñar y construir. Activar para ver el detalle.">
+      <div class="timeline-flipper">
+        <div class="timeline-face timeline-front">
+          <span class="pill orange">ETAPA 1</span>
+          <strong style="display:block;margin-top:7px;">Diseñar y construir</strong>
+          <span class="timeline-hint">Hacé clic para conocer más</span>
+        </div>
+        <div class="timeline-face timeline-back">
+          <strong>Diseñar y construir</strong>
+          <p>Calidad CX desarrolla los ejercicios e incorpora la mirada de otros sectores para identificar conocimientos, prácticas y temáticas a reforzar, considerando su experiencia y lo que observan en la atención.</p>
+          <span class="timeline-hint">Hacé clic para volver</span>
+        </div>
+      </div>
+    </div>
+    <div class="timeline-item" role="button" tabindex="0" aria-pressed="false" aria-label="Evaluar. Activar para ver el detalle.">
+      <div class="timeline-flipper">
+        <div class="timeline-face timeline-front">
+          <span class="pill violet">ETAPA 2</span>
+          <strong style="display:block;margin-top:7px;">Evaluar</strong>
+          <span class="timeline-hint">Hacé clic para conocer más</span>
+        </div>
+        <div class="timeline-face timeline-back">
+          <strong>Evaluar</strong>
+          <p>Se implementa un ejercicio práctico individual para validar los conocimientos y las competencias de los trainers sobre las temáticas definidas.</p>
+          <span class="timeline-hint">Hacé clic para volver</span>
+        </div>
+      </div>
+    </div>
+    <div class="timeline-item" role="button" tabindex="0" aria-pressed="false" aria-label="Analizar resultados. Activar para ver el detalle.">
+      <div class="timeline-flipper">
+        <div class="timeline-face timeline-front">
+          <span class="pill orange">ETAPA 3</span>
+          <strong style="display:block;margin-top:7px;">Analizar resultados</strong>
+          <span class="timeline-hint">Hacé clic para conocer más</span>
+        </div>
+        <div class="timeline-face timeline-back">
+          <strong>Analizar resultados</strong>
+          <p>Se identifican fortalezas, oportunidades de mejora y posibles desvíos a partir de los resultados de cada instancia.</p>
+          <span class="timeline-hint">Hacé clic para volver</span>
+        </div>
+      </div>
+    </div>
+    <div class="timeline-item" role="button" tabindex="0" aria-pressed="false" aria-label="Acompañar y fortalecer. Activar para ver el detalle.">
+      <div class="timeline-flipper">
+        <div class="timeline-face timeline-front">
+          <span class="pill green">ETAPA 4</span>
+          <strong style="display:block;margin-top:7px;">Acompañar y fortalecer</strong>
+          <span class="timeline-hint">Hacé clic para conocer más</span>
+        </div>
+        <div class="timeline-face timeline-back">
+          <strong>Acompañar y fortalecer</strong>
+          <p>Se definen acciones según las necesidades detectadas: mesas de calibración, encuentros de refuerzo, planes de acción y revalidación cuando corresponda.</p>
+          <span class="timeline-hint">Hacé clic para volver</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+</main>
+
+<footer>
+  <strong>TRAINER UP · CALIDAD CX</strong>
+  <p>Ciclo de actualización y alineación de criterios</p>
+  <p>Fortalecer a quienes acompañan el aprendizaje y la formación de los equipos.</p>
+</footer>
+
+<script>
+  document.querySelectorAll('.timeline-item').forEach((card) => {
+    const toggleCard = () => {
+      const flipped = card.classList.toggle('is-flipped');
+      card.setAttribute('aria-pressed', String(flipped));
+      card.setAttribute('aria-label', `${card.querySelector('.timeline-front strong').textContent}. ${flipped ? 'Mostrar título' : 'Ver detalle'}.`);
+    };
+    card.addEventListener('click', toggleCard);
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        toggleCard();
+      }
+    });
+  });
+
+  document.querySelectorAll('.axis-card').forEach((card) => {
+    const toggleAxis = () => {
+      const expanded = card.classList.toggle('is-expanded');
+      card.setAttribute('aria-expanded', String(expanded));
+      card.setAttribute('aria-label', `${card.querySelector('h3').textContent}. ${expanded ? 'Ocultar detalle' : 'Ver detalle'}.`);
+    };
+    card.addEventListener('click', toggleAxis);
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        toggleAxis();
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
+
